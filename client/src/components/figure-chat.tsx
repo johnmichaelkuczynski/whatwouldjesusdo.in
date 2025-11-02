@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -215,7 +215,9 @@ export function FigureChat({ figure, open, onOpenChange }: FigureChatProps) {
               </Button>
             </div>
           </div>
-          <p className="text-sm text-muted-foreground mt-3">{figure.description}</p>
+          <DialogDescription className="text-sm text-muted-foreground mt-3">
+            {figure.description}
+          </DialogDescription>
         </DialogHeader>
 
         <ScrollArea className="flex-1 px-6">
