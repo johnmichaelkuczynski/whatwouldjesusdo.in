@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send } from "lucide-react";
+import { Send, Download } from "lucide-react";
 import type { Figure, FigureMessage } from "@shared/schema";
 
 interface FigureChatProps {
@@ -124,6 +124,31 @@ export function FigureChat({ figure, open, onOpenChange }: FigureChatProps) {
     sendMessageMutation.mutate(message);
   };
 
+  const handleDownload = () => {
+    if (!figure || messages.length === 0) return;
+
+    const timestamp = new Date().toLocaleString();
+    let content = `Conversation with ${figure.name}\n`;
+    content += `${figure.title}\n`;
+    content += `Downloaded: ${timestamp}\n`;
+    content += `${'='.repeat(60)}\n\n`;
+
+    messages.forEach((message) => {
+      const role = message.role === 'user' ? 'You' : figure.name;
+      content += `${role}:\n${message.content}\n\n`;
+    });
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${figure.name.replace(/\s+/g, '_')}_conversation_${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -168,15 +193,27 @@ export function FigureChat({ figure, open, onOpenChange }: FigureChatProps) {
               <DialogTitle className="text-xl">{figure.name}</DialogTitle>
               <p className="text-sm text-muted-foreground mt-1">{figure.title}</p>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => clearChatMutation.mutate()}
-              disabled={clearChatMutation.isPending || messages.length === 0}
-              data-testid="button-clear-chat"
-            >
-              Clear Chat
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownload}
+                disabled={messages.length === 0}
+                data-testid="button-download-chat"
+              >
+                <Download className="w-4 h-4 mr-1" />
+                Download
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => clearChatMutation.mutate()}
+                disabled={clearChatMutation.isPending || messages.length === 0}
+                data-testid="button-clear-chat"
+              >
+                Clear Chat
+              </Button>
+            </div>
           </div>
           <p className="text-sm text-muted-foreground mt-3">{figure.description}</p>
         </DialogHeader>
