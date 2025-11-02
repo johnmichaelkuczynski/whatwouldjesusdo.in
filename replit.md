@@ -88,7 +88,7 @@ A publicly accessible AI-powered spiritual guidance application where users rece
 6. **C.S. Lewis** - British writer and apologist
 7. **David** - King of Israel, psalmist-warrior
 8. **Jesus Christ** - The Messiah, Son of God
-9. **John-Michael Kuczynski** - Secular philosopher explaining religion psychoanalytically (not epistemologically)
+9. **John-Michael Kuczynski** - Secular philosopher explaining religion psychoanalytically (15,171 chars - trained on 4 complete sources: AA Theory, Religion Chapter, Pragmatism Paper, Kant Writings)
 10. **Martin Luther** - Protestant Reformer who discovered grace
 11. **Randal Johnson** - Stress elimination expert
 12. **Gottfried Wilhelm Leibniz** - German philosopher defending the best of all possible worlds
