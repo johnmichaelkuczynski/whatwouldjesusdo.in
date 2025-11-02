@@ -1,0 +1,226 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp, index, jsonb } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Users table for Replit Auth
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const personaSettings = pgTable("persona_settings", {
+  userId: varchar("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  voiceType: text("voice_type").notNull().default("gentle"),
+  intelligenceLevel: integer("intelligence_level").notNull().default(5),
+  emotionalTone: integer("emotional_tone").notNull().default(7),
+  voiceGender: text("voice_gender").notNull().default("masculine"),
+  formality: text("formality").notNull().default("neutral"),
+  responseLength: integer("response_length").notNull().default(3),
+  focusOnGoals: integer("focus_on_goals").notNull().default(0),
+  enableNarration: integer("enable_narration").notNull().default(0),
+  backgroundImage: text("background_image").notNull().default("divine_sky"),
+});
+
+export const goals = pgTable("goals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const conversations = pgTable("conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: text("title"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const messages = pgTable("messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  verseText: text("verse_text"),
+  verseReference: text("verse_reference"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Religious figures for "Talk with X" feature
+export const figures = pgTable("figures", {
+  id: varchar("id").primaryKey(),
+  name: text("name").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull(),
+  systemPrompt: text("system_prompt").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Conversations with specific religious figures
+export const figureConversations = pgTable("figure_conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  figureId: varchar("figure_id").notNull().references(() => figures.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Messages in figure conversations
+export const figureMessages = pgTable("figure_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").notNull().references(() => figureConversations.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const usersRelations = relations(users, ({ one, many }) => ({
+  personaSettings: one(personaSettings, {
+    fields: [users.id],
+    references: [personaSettings.userId],
+  }),
+  goals: many(goals),
+  conversations: many(conversations),
+  figureConversations: many(figureConversations),
+}));
+
+export const personaSettingsRelations = relations(personaSettings, ({ one }) => ({
+  user: one(users, {
+    fields: [personaSettings.userId],
+    references: [users.id],
+  }),
+}));
+
+export const goalsRelations = relations(goals, ({ one }) => ({
+  user: one(users, {
+    fields: [goals.userId],
+    references: [users.id],
+  }),
+}));
+
+export const conversationsRelations = relations(conversations, ({ one, many }) => ({
+  user: one(users, {
+    fields: [conversations.userId],
+    references: [users.id],
+  }),
+  messages: many(messages),
+}));
+
+export const messagesRelations = relations(messages, ({ one }) => ({
+  conversation: one(conversations, {
+    fields: [messages.conversationId],
+    references: [conversations.id],
+  }),
+}));
+
+export const figuresRelations = relations(figures, ({ many }) => ({
+  figureConversations: many(figureConversations),
+}));
+
+export const figureConversationsRelations = relations(figureConversations, ({ one, many }) => ({
+  user: one(users, {
+    fields: [figureConversations.userId],
+    references: [users.id],
+  }),
+  figure: one(figures, {
+    fields: [figureConversations.figureId],
+    references: [figures.id],
+  }),
+  messages: many(figureMessages),
+}));
+
+export const figureMessagesRelations = relations(figureMessages, ({ one }) => ({
+  conversation: one(figureConversations, {
+    fields: [figureMessages.conversationId],
+    references: [figureConversations.id],
+  }),
+}));
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const upsertUserSchema = createInsertSchema(users);
+
+export const insertPersonaSettingsSchema = createInsertSchema(personaSettings).omit({
+  userId: true,
+}).extend({
+  responseLength: z.number().int().min(1).max(200).optional(),
+});
+
+export const insertGoalSchema = createInsertSchema(goals).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export const insertConversationSchema = createInsertSchema(conversations).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export const insertMessageSchema = createInsertSchema(messages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFigureSchema = createInsertSchema(figures).omit({
+  createdAt: true,
+});
+
+export const insertFigureConversationSchema = createInsertSchema(figureConversations).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export const insertFigureMessageSchema = createInsertSchema(figureMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpsertUser = z.infer<typeof upsertUserSchema>;
+
+export type PersonaSettings = typeof personaSettings.$inferSelect;
+export type InsertPersonaSettings = z.infer<typeof insertPersonaSettingsSchema>;
+
+export type Goal = typeof goals.$inferSelect;
+export type InsertGoal = z.infer<typeof insertGoalSchema>;
+
+export type Conversation = typeof conversations.$inferSelect;
+export type InsertConversation = z.infer<typeof insertConversationSchema>;
+
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+
+export type Figure = typeof figures.$inferSelect;
+export type InsertFigure = z.infer<typeof insertFigureSchema>;
+
+export type FigureConversation = typeof figureConversations.$inferSelect;
+export type InsertFigureConversation = z.infer<typeof insertFigureConversationSchema>;
+
+export type FigureMessage = typeof figureMessages.$inferSelect;
+export type InsertFigureMessage = z.infer<typeof insertFigureMessageSchema>;

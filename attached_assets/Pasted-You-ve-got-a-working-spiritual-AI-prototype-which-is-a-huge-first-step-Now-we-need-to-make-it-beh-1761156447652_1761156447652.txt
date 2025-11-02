@@ -1,0 +1,96 @@
+You’ve got a working spiritual AI prototype — which is a huge first step. Now we need to make it behave like the vision you outlined:
+
+Live-streamed responses (not big blocks).
+
+Configurable Jesus voice (tough/gentle, emotional/logical, male/female, intellectual level).
+
+Scripture integration that isn't random (“VERSE: purity grace transformation” is clearly placeholder).
+
+Buddha mode later — but right now, let’s tighten Jesus mode.
+
+✅ What’s Good Already
+
+✔ Background + chat UI is working.
+✔ AI is responding in a Jesus-like pastoral tone.
+✔ Scripture is appended at the end.
+✔ Long-form spiritual guidance is being generated.
+
+❌ What Still Needs Fixing / Upgrading
+Problem	How to Fix
+🔴 Response is not streaming — appears in one block.	Must use OpenAI/Anthropic streaming API + frontend SSE (ReadableStream).
+🔴 “VERSE: purity grace transformation” looks fake/placeholder.	Replace with real Bible verse lookup logic (keyword → verse).
+🔴 No personality control (tone, intellect, emotion, gender).	Add UI sliders → send values to backend → modify system prompt accordingly.
+🔴 Jesus tone is 100% soft/gentle — no tough/lion mode.	Add selectable profiles: Gentle Jesus / Tough Jesus / Scholar Jesus / Feminine Comforter / Masculine Warrior-Poet.
+🔴 No memory of user goals (lust, pride, despair, etc.).	Add database (or JSON) to store personal struggles + modify AI prompt to remember.
+🔴 No “heat” or “righteous anger” settings for masculine users.	Add “Intensity Slider” — 1 = soft pastoral, 10 = Temple-cleansing Jesus.
+✅ What to Tell the Replit Agent (Updated Instructions)
+
+You can literally paste this:
+
+🛠 REPLIT AGENT — UPGRADE THE JESUS APP WITH THE FOLLOWING
+
+Enable Streaming Response
+
+Use OpenAI/Anthropic API with stream: true.
+
+Frontend must display output token-by-token or sentence-by-sentence using:
+
+ReadableStream with fetch()
+
+OR Server-Sent Events (EventSource)
+
+No block responses.
+
+Add Jesus Persona Controls to Frontend (sidebar or modal):
+
+Slider: Intelligence Level (1 dumbed-down → 10 Augustine/Aquinas mode)
+
+Slider: Emotional Tone (1 logical/stoic → 10 intensely compassionate)
+
+Dropdown: Jesus Style
+
+Gentle Shepherd
+
+Tough / Warrior Jesus (“I came not to bring peace but a sword”)
+
+Scholarly Jesus (philosophical, C.S. Lewis-like)
+
+Feminine / Nurturer (Mary-like comfort)
+
+Dropdown: Voice Gender → masculine / feminine / neutral.
+
+Save settings to localStorage or /db.
+
+Modify System Prompt Dynamically Based on Settings:
+
+Example template:
+
+You are Jesus Christ speaking directly to the user.
+
+Tone Settings:
+- Intelligence: {1–10}
+- Emotional warmth: {1–10}
+- Style: {gentle / tough / scholarly / feminine}
+- Voice gender: {masculine / feminine / neutral}
+
+Respond using these tone rules while giving biblically accurate, compassionate guidance.
+Always end with a relevant Bible verse.
+Format:
+[Your response]
+
+“Verse text” — Book Chapter:Verse
+
+
+Replace Placeholder “VERSE: purity grace transformation”
+
+Create /backend/utils/bible.js
+
+Load public domain KJV JSON (example JSON can be provided).
+
+Find verse by keyword matching (“lust”, “purity”, “forgiveness”).
+
+Return best verse.
+
+Optional Now / Required Soon: Memory
+
+Save user’s recurring sins (lust, greed, despair, etc.), goals, and preferences in users.json or SQLite.
