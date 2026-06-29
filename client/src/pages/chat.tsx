@@ -690,7 +690,7 @@ export default function Chat() {
           <header className="border-b bg-background/95 backdrop-blur-md">
             <div className="px-4 py-3 flex items-center justify-between">
               <a
-                href="mailto:contact@zhisystems.ai"
+                href="mailto:zhi@zhisystems.org"
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
                 data-testid="link-contact"
               >
